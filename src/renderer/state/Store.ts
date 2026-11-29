@@ -1,11 +1,6 @@
 type Listener = () => void;
 
-/**
- * Minimal store base (observable snapshot pattern, compatible with
- * `useSyncExternalStore`). Both ClipLibrary and JobQueueStore extend this so
- * the app has exactly one state-management approach instead of one-off
- * useState calls scattered per component.
- */
+/** Minimal observable store compatible with `useSyncExternalStore`. */
 export abstract class Store<TState> {
   protected state: TState;
   private listeners = new Set<Listener>();
