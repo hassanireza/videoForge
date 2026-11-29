@@ -3,24 +3,16 @@ import type { OperationKind, OperationOptions } from "../shared/types";
 export function defaultOptionsFor(kind: OperationKind): OperationOptions {
   switch (kind) {
     case "convert":
-      return { kind: "convert", format: "h265", preset: "2" };
+      return { kind, format: "h264", preset: "2" };
     case "changeSpeed":
-      return { kind: "changeSpeed", rate: 1, preservePitch: true };
+      return { kind, rate: 1, preservePitch: true };
     case "panCrop":
-      return {
-        kind: "panCrop",
-        aspect: "9:16",
-        direction: "ltr",
-        height: 1920,
-        crf: 18,
-        preset: "slow",
-        audioBitrate: "192k",
-      };
+      return { kind, aspect: "9:16", direction: "ltr", height: 1080, quality: "fast" };
     case "mergeMusic":
-      return { kind: "mergeMusic", musicPath: "" };
+      return { kind, music: null };
     case "muteVideo":
-      return { kind: "muteVideo" };
+      return { kind };
     case "extractAudio":
-      return { kind: "extractAudio", bitrate: "320k", mono: false };
+      return { kind, bitrate: "192k", mono: false };
   }
 }

@@ -1,44 +1,33 @@
 {
-  "name": "local-video-forge",
-  "version": "1.0.0",
-  "description": "Local desktop video editor (Electron + React + TypeScript) wrapping ffmpeg operations.",
+  "name": "videoforge",
+  "version": "2.0.0",
+  "description": "Mobile-first, on-device video toolkit (PWA) powered by WebCodecs and ffmpeg.wasm.",
   "private": true,
-  "main": "dist-electron/main/main.js",
+  "type": "module",
   "scripts": {
-    "dev:renderer": "vite",
-    "dev:electron": "tsc -p tsconfig.electron.json -w --preserveWatchOutput",
-    "dev": "concurrently -k -n VITE,TSC,APP \"npm:dev:renderer\" \"npm:dev:electron\" \"wait-on tcp:5173 file:dist-electron/main/main.js && electron . --dev\"",
-    "build:renderer": "vite build",
-    "build:electron": "tsc -p tsconfig.electron.json",
-    "build": "npm run build:renderer && npm run build:electron",
-    "start": "npm run build && electron .",
-    "package": "npm run build && npx --yes electron-builder",
-    "launch": "electron ."
+    "postinstall": "node scripts/copy-ffmpeg-core.mjs",
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@ffmpeg/ffmpeg": "^0.12.15",
+    "@ffmpeg/util": "^0.12.2",
+    "@ffmpeg/core": "^0.12.10",
+    "@fontsource/cormorant-garamond": "^5.2.5",
+    "@fontsource/jetbrains-mono": "^5.2.5",
+    "@fontsource/jost": "^5.2.5",
+    "lucide-react": "^0.469.0",
+    "mediabunny": "^1.46.0",
     "react": "^19.2.8",
     "react-dom": "^19.2.8"
   },
   "devDependencies": {
-    "@types/node": "^26.2.0",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.4",
     "@vitejs/plugin-react": "^6.0.5",
-    "concurrently": "^10.0.4",
-    "electron": "^43.3.0",
     "typescript": "^7.0.2",
-    "vite": "^8.2.1",
-    "wait-on": "^9.1.0"
-  },
-  "build": {
-    "appId": "com.local.videoforge",
-    "productName": "Video Forge",
-    "files": [
-      "dist/**",
-      "dist-electron/**"
-    ],
-    "directories": {
-      "output": "release"
-    }
+    "vite": "^8.2.1"
   }
 }
