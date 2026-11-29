@@ -23,3 +23,8 @@ export function stripExt(fileName: string): string {
   const idx = fileName.lastIndexOf(".");
   return idx > 0 ? fileName.slice(0, idx) : fileName;
 }
+
+export function extOf(fileName: string): string {
+  const idx = fileName.lastIndexOf(".");
+  return idx > 0 ? fileName.slice(idx + 1).toLowerCase() : "";
+}

@@ -1,81 +1,71 @@
-import React, { useEffect, useState } from "react";
-import ClipBin from "./components/ClipBin";
-import OperationPanel from "./components/OperationPanel";
-import JobQueue from "./components/JobQueue";
-import { Logo, IconAlert } from "./icons/Icons";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Cpu, Film, ListChecks, SlidersHorizontal, Zap } from "lucide-react";
+import type { OperationKind } from "../shared/types";
+import { FAST_SUPPORTED } from "./engine/fastPath";
+import { useJobQueue } from "./state/hooks";
+import { ClipsView } from "./components/ClipsView";
+import { ToolsView } from "./components/ToolsView";
+import { QueueView } from "./components/QueueView";
+import { OptionsSheet } from "./components/OptionsSheet";
 
-/**
- * Renders if window.api never got attached (preload script failed to load,
- * a stale/mismatched build, or this page was opened directly in a browser
- * tab instead of through the Electron window).
- */
-function BridgeMissingScreen() {
-  return (
-    <div className="diagnostic-screen">
-      <IconAlert size={30} className="diagnostic-icon" />
-      <div className="diagnostic-title">Can&rsquo;t reach the app backend</div>
-      <p className="diagnostic-body">
-        <code>window.api</code> was never attached, which means the Electron preload script didn&rsquo;t run. This
-        usually means:
-      </p>
-      <ul className="diagnostic-list">
-        <li>
-          This page is open in a regular browser tab instead of the Electron window &mdash; run{" "}
-          <code>npm run dev</code> and use the Electron window it opens, not{" "}
-          <code>http://localhost:5173</code> directly.
-        </li>
-        <li>
-          The main/preload build is stale &mdash; stop the dev process and run <code>npm run dev</code> again (or{" "}
-          <code>npm run build:electron</code> for a production build).
-        </li>
-        <li>
-          <code>package.json</code>&rsquo;s <code>"main"</code> field doesn&rsquo;t point at the actual compiled{" "}
-          <code>main.js</code> path.
-        </li>
-      </ul>
-    </div>
-  );
-}
+type Tab = "clips" | "tools" | "queue";
 
 export default function App() {
-  const [ffmpegOk, setFfmpegOk] = useState<boolean | null>(null);
-  const [ffmpegMessage, setFfmpegMessage] = useState<string | undefined>();
-  const [bridgeReady] = useState(() => typeof window !== "undefined" && !!window.api);
+  const [tab, setTab] = useState<Tab>("clips");
+  const [op, setOp] = useState<OperationKind | null>(null);
+  const [toastMsg, setToastMsg] = useState("");
+  const timer = useRef<number>(0);
+  const { jobs } = useJobQueue();
+  const active = jobs.filter((j) => j.status === "running" || j.status === "queued").length;
 
-  useEffect(() => {
-    if (!bridgeReady) return;
-    window.api.checkFfmpeg().then((r) => {
-      setFfmpegOk(r.ok);
-      setFfmpegMessage(r.message);
-    });
-  }, [bridgeReady]);
-
-  if (!bridgeReady) return <BridgeMissingScreen />;
+  const toast = useCallback((m: string) => {
+    setToastMsg(m);
+    window.clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => setToastMsg(""), 2600);
+  }, []);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
 
   return (
-    <div className="app-shell">
-      <header className="app-header">
-        <div className="brand">
-          <Logo />
-          <div className="brand-text">
-            <span className="brand-mark">
-              Video<em>Forge</em>
-            </span>
-            <span className="brand-sub">Local ffmpeg toolkit</span>
-          </div>
+    <div className="app">
+      <header className="appbar">
+        <img className="logo" src="icon.svg" alt="" />
+        <div className="grow">
+          <h1>VideoForge</h1>
+          <div className="sub">Private · on-device</div>
         </div>
-        <div className="ffmpeg-status" title={ffmpegMessage}>
-          <span className={`status-dot${ffmpegOk === null ? "" : ffmpegOk ? " ok" : " bad"}`} />
-          {ffmpegOk === null ? "Checking ffmpeg\u2026" : ffmpegOk ? "ffmpeg ready" : "ffmpeg not found"}
-        </div>
+        <span className={`pill${FAST_SUPPORTED ? " on" : ""}`}>
+          {FAST_SUPPORTED ? <Zap size={12} /> : <Cpu size={12} />} {FAST_SUPPORTED ? "Hardware" : "Compatible"}
+        </span>
       </header>
 
-      <div className="app-main">
-        <ClipBin />
-        <OperationPanel />
-      </div>
+      <main className="main">
+        {tab === "clips" && <ClipsView onNext={() => setTab("tools")} />}
+        {tab === "tools" && <ToolsView onPick={setOp} onGoClips={() => setTab("clips")} />}
+        {tab === "queue" && <QueueView toast={toast} />}
+      </main>
 
-      <JobQueue />
+      <nav className="tabbar" aria-label="Sections">
+        {([["clips", "Clips", Film], ["tools", "Tools", SlidersHorizontal], ["queue", "Queue", ListChecks]] as const).map(([id, label, Icon]) => (
+          <button key={id} className="tab" aria-current={tab === id ? "page" : undefined} onClick={() => setTab(id)}>
+            <Icon size={22} strokeWidth={1.4} />
+            {label}
+            {id === "queue" && active > 0 && <span className="badge">{active}</span>}
+          </button>
+        ))}
+      </nav>
+
+      {op && (
+        <OptionsSheet
+          kind={op}
+          onClose={() => setOp(null)}
+          onSubmitted={(n) => {
+            setOp(null);
+            setTab("queue");
+            toast(`${n} job${n > 1 ? "s" : ""} queued`);
+          }}
+        />
+      )}
+      {toastMsg && <div className="toast" role="status">{toastMsg}</div>}
     </div>
   );
 }
