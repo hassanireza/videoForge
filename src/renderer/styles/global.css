@@ -189,7 +189,8 @@ svg { flex-shrink: 0; }
 .linkbtn { min-height: 44px; padding: 0 8px; color: var(--accent-bright); font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; }
 
 .empty { text-align: center; padding: 56px 24px; border: 1px dashed var(--border-strong); border-radius: var(--radius); }
-.empty svg { color: var(--accent); margin-bottom: 12px; }
+.empty > svg { color: var(--accent); margin-bottom: 12px; }
+.btn svg { margin: 0; color: inherit; }
 .empty h2 { font: 500 26px/1.1 var(--font-display); margin: 0 0 8px; }
 .empty p { color: var(--text-2); margin: 0 0 20px; }
 
